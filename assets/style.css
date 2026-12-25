@@ -505,6 +505,18 @@ main {
   color: #2E6B57;
 }
 
+.prose[data-font="kufi"] {
+  font-family: var(--f-kufi);
+  font-size: 16.5px;
+  line-height: 2.05;
+}
+
+.prose[data-font="sans"] {
+  font-family: var(--f-sans);
+  font-size: 16.5px;
+  line-height: 1.95;
+}
+
 .prose.ltr {
   direction: ltr;
   text-align: left;

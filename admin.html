@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F5EFE3">
+<meta name="robots" content="noindex, nofollow">
+<title>لوحة النشر · Blig</title>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="admin" data-page="admin">
+
+<!-- البوابة: رمز الوصول إلى المستودع -->
+<section class="gate" id="gate" hidden>
+  <div class="gate-card">
+    <h1>لوحة النشر</h1>
+    <p>الصفحة غير مرتبطة من الموقع. لكتابة نص ونشره تحتاج رمزًا واحدًا يُحفظ في هذا المتصفح.</p>
+    <ol>
+      <li>من GitHub: <code>Settings → Developer settings → Fine-grained tokens</code></li>
+      <li>Repository access: <code>avax43/Blig</code> فقط</li>
+      <li>Permissions: <code>Contents: Read and write</code></li>
+    </ol>
+    <form id="gate-form" autocomplete="off">
+      <div class="field">
+        <label for="token">الرمز</label>
+        <input class="input" id="token" type="password" dir="ltr" placeholder="github_pat_…">
+      </div>
+      <p class="gate-error" id="gate-error" hidden>الرمز غير صالح لهذا المستودع.</p>
+      <button class="btn btn-primary btn-block" type="submit" id="gate-btn">دخول</button>
+    </form>
+    <p class="save-note">
+      يُحفظ الرمز في هذا المتصفح وحده، ولا يُرسل إلى أي مكان غير github.com.
+      <a href="index.html">العودة إلى الموقع</a>
+    </p>
+  </div>
+</section>
+
+<!-- اللوحة -->
+<div id="panel" hidden>
+
+  <div class="admin-top">
+    <div class="admin-top-in">
+      <span class="t">لوحة النشر</span>
+      <span class="sp"></span>
+      <button class="btn" id="btn-new" type="button">نص جديد</button>
+      <a class="btn" href="index.html">الموقع</a>
+      <button class="btn btn-ghost" id="btn-logout" type="button">خروج</button>
+    </div>
+  </div>
+
+  <div class="admin-main">
+
+    <div class="card" id="list-card">
+      <h2>النصوص</h2>
+      <div class="post-rows" id="post-rows"></div>
+      <p class="save-note" id="list-note"></p>
+    </div>
+
+    <div class="card">
+      <h2 id="form-title">نص جديد</h2>
+
+      <div class="field">
+        <label for="f-title">العنوان</label>
+        <input class="input" id="f-title" placeholder="اكتب عنوانًا واضحًا" autocomplete="off">
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="f-section">القسم</label>
+          <select class="select" id="f-section"></select>
+        </div>
+        <div class="field">
+          <label for="f-date">التاريخ</label>
+          <input class="input" id="f-date" type="date" dir="ltr" style="text-align:right">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="f-tag">الوسوم</label>
+        <div class="tag-input-wrap" id="tag-wrap">
+          <input id="f-tag" placeholder="أضف وسمًا" autocomplete="off">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>النص</h2>
+
+      <div class="toolbar" role="toolbar" aria-label="تنسيق النص">
+        <div class="tb-row">
+          <span class="tb-label">الخط</span>
+          <select class="tb-select" id="tb-font" aria-label="الخط">
+            <option value="naskh">نسخ</option>
+            <option value="kufi">كوفي</option>
+            <option value="sans">حديث</option>
+          </select>
+          <span style="flex:1"></span>
+          <button class="tb-btn" data-cmd="undo" title="تراجع" type="button">↺</button>
+          <button class="tb-btn" data-cmd="removeFormat" title="إزالة التنسيق" type="button">مسح</button>
+        </div>
+        <div class="tb-row">
+          <button class="tb-btn b" data-cmd="bold" title="غامق" type="button">B</button>
+          <button class="tb-btn i" data-cmd="italic" title="مائل" type="button">I</button>
+          <button class="tb-btn" data-block="h2" title="عنوان" type="button">H2</button>
+          <button class="tb-btn" data-block="h3" title="عنوان فرعي" type="button">H3</button>
+          <button class="tb-btn" data-block="p" title="فقرة" type="button">¶</button>
+          <button class="tb-btn" data-cmd="insertUnorderedList" title="قائمة" type="button">•</button>
+          <button class="tb-btn" data-block="blockquote" title="اقتباس" type="button">❝</button>
+        </div>
+        <div class="tb-row">
+          <span class="tb-label">لون</span>
+          <button class="swatch" data-color="#9A4E32" style="background:#9A4E32" title="طوبي" type="button"></button>
+          <button class="swatch" data-color="#2E6B57" style="background:#2E6B57" title="أخضر" type="button"></button>
+          <button class="swatch" data-color="#2C4F73" style="background:#2C4F73" title="أزرق" type="button"></button>
+          <button class="swatch" data-color="#6E6357" style="background:#6E6357" title="رمادي" type="button"></button>
+          <button class="swatch" data-color="#201B15" style="background:#201B15" title="أسود" type="button"></button>
+          <span class="tb-label" style="margin-inline-start:6px">تظليل</span>
+          <button class="swatch mark" data-mark="#F8E6A4" style="background:#F8E6A4" title="أصفر" type="button"></button>
+          <button class="swatch mark" data-mark="#DCEBE0" style="background:#DCEBE0" title="أخضر" type="button"></button>
+          <button class="swatch mark" data-mark="#E4E7F1" style="background:#E4E7F1" title="أزرق" type="button"></button>
+        </div>
+      </div>
+
+      <div class="editor" id="editor" contenteditable="true" data-font="naskh"
+           data-ph="ابدأ الكتابة هنا. حدّد نصًا ثم استخدم الأزرار أعلاه."></div>
+
+      <div class="editor-foot">
+        <span id="word-count">0 كلمة</span>
+        <span id="save-state"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>الحفظ</h2>
+      <div class="actions">
+        <button class="btn" id="btn-draft" type="button">حفظ مسودة</button>
+        <button class="btn btn-ghost" id="btn-reset" type="button">تفريغ</button>
+      </div>
+      <p class="save-note">
+        المسودة تُحفظ في هذا المتصفح وحده. النشر إلى المستودع يأتي في الخطوة التالية.
+      </p>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data/posts.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

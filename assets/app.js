@@ -248,7 +248,8 @@
           '<h1' + (isEn ? ' class="ltr"' : '') + '>' + esc(p.title) + '</h1>' +
           tagPills(p.tags) +
         '</header>' +
-        '<div class="prose' + (isEn ? ' ltr' : '') + '"' + (isEn ? ' lang="en"' : '') + '>' +
+        '<div class="prose' + (isEn ? ' ltr' : '') + '" data-font="' + esc(p.font || 'naskh') + '"' +
+          (isEn ? ' lang="en"' : '') + '>' +
           (p.body || '') +
         '</div>' +
       '</article>';
