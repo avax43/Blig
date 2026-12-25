@@ -118,7 +118,7 @@
         '<time datetime="' + esc(p.date) + '">' + dateOf(p.date).text + '</time>' +
       '</div>' +
       '<h2 class="post-title' + (isEn ? ' ltr' : '') + '">' +
-        '<a href="post.html?p=' + encodeURIComponent(p.id) + '">' + esc(p.title) + '</a></h2>' +
+        '<a href="p/' + encodeURIComponent(p.id) + '.html">' + esc(p.title) + '</a></h2>' +
       '<p class="excerpt' + (isEn ? ' ltr' : '') + '">' + esc(p.excerpt || '') + '</p>' +
       tagPills(p.tags) +
     '</li>';
@@ -286,7 +286,7 @@
   }
 
   function pagePost() {
-    var p = postById(param('p'));
+    var p = postById(document.body.getAttribute('data-post') || param('p'));
     if (!p) {
       return '<p class="empty">لم أجد هذا النص. ربما تغيّر رابطه.</p>' +
         '<p style="text-align:center"><a class="back-link" href="index.html">العودة إلى الرئيسية</a></p>';

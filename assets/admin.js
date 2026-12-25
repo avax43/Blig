@@ -157,6 +157,10 @@
         baseTree = commit.tree.sha;
         return files.reduce(function (chain, f) {
           return chain.then(function (entries) {
+            if (f.del) {
+              entries.push({ path: f.path, mode: '100644', type: 'blob', sha: null });
+              return entries;
+            }
             return api('POST', '/repos/' + REPO + '/git/blobs', {
               content: f.b64,
               encoding: 'base64'
@@ -186,7 +190,10 @@
       })
       .catch(function (err) {
         if (attempt < 1 && (err.status === 409 || err.status === 422)) {
-          return commitFiles(files, message, attempt + 1);
+          var retry = err.status === 422
+            ? files.filter(function (f) { return !f.del; })
+            : files;
+          return commitFiles(retry, message, attempt + 1);
         }
         throw err;
       });
@@ -667,6 +674,10 @@
 
         files.push({ path: 'data/posts.js', b64: b64utf8(serialize(data)) });
 
+        BlogShare.stubs(data.posts).forEach(function (s) {
+          files.push({ path: s.path, b64: b64utf8(s.html) });
+        });
+
         var message = (isUpdate ? 'Update: ' : 'Publish: ') + post.title;
         setBusy(true, 'جارٍ حفظ النص في المستودع…');
         return commitFiles(files, message).then(function (commit) {
@@ -702,7 +713,10 @@
     readPostsFile().then(function (data) {
       data.posts = data.posts.filter(function (p) { return p.id !== id; });
       return commitFiles(
-        [{ path: 'data/posts.js', b64: b64utf8(serialize(data)) }],
+        [
+          { path: 'data/posts.js', b64: b64utf8(serialize(data)) },
+          { path: BlogShare.pathFor({ id: id }), del: true }
+        ],
         'Delete: ' + title
       ).then(function (commit) {
         return { data: data, commit: commit };
