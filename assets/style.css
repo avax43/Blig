@@ -380,3 +380,131 @@ main {
   font-size: 15.5px;
   color: var(--soft);
 }
+
+/* صفحة النص */
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 16px;
+  font-family: var(--f-sans);
+  font-size: 11.5px;
+  color: var(--soft);
+  text-decoration: none;
+}
+
+.back-link:hover {
+  color: var(--accent-ink);
+}
+
+.post-head {
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.post-head h1 {
+  margin: 4px 0 0;
+  font-family: var(--f-naskh);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.55;
+}
+
+.post-head h1.ltr {
+  direction: ltr;
+  text-align: right;
+  font-family: var(--f-kufi);
+  font-size: 23px;
+  font-weight: 600;
+}
+
+.post-head .tags {
+  margin-top: 12px;
+}
+
+.prose {
+  padding-top: 6px;
+  font-size: 18px;
+  line-height: 2.02;
+  color: var(--ink-2);
+}
+
+.prose p {
+  margin: 0 0 1.05em;
+}
+
+.prose h2 {
+  margin: 1.9em 0 0.6em;
+  font-family: var(--f-kufi);
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.75;
+  color: var(--ink);
+}
+
+.prose h3 {
+  margin: 1.6em 0 0.5em;
+  font-family: var(--f-kufi);
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.prose blockquote {
+  margin: 1.6em 0;
+  padding: 2px 16px 2px 0;
+  border-inline-start: 2px solid var(--accent);
+  font-size: 17px;
+  line-height: 1.95;
+  color: var(--soft);
+}
+
+.prose ul {
+  margin: 0 0 1.1em;
+  padding-inline-start: 1.2em;
+}
+
+.prose li {
+  margin-bottom: 0.4em;
+}
+
+.prose mark {
+  padding: 0 0.15em;
+  border-radius: 3px;
+  background: #F8E6A4;
+  color: var(--ink);
+}
+
+.prose strong {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.prose .c-terra {
+  color: #9A4E32;
+}
+
+.prose .c-green {
+  color: #2E6B57;
+}
+
+.prose.ltr {
+  direction: ltr;
+  text-align: left;
+  font-family: var(--f-sans);
+  font-size: 17px;
+  line-height: 1.85;
+}
+
+.prose.ltr blockquote {
+  padding: 2px 0 2px 16px;
+}
+
+.demo-note {
+  margin-top: 28px !important;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rule);
+  font-family: var(--f-sans);
+  font-size: 11.5px;
+  line-height: 1.8;
+  color: var(--faint);
+}

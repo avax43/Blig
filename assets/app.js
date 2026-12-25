@@ -52,6 +52,13 @@
     return plural(n, 'نص واحد', 'نصان', 'نصوص', 'نصًا');
   }
 
+  function postById(id) {
+    for (var i = 0; i < POSTS.length; i++) {
+      if (POSTS[i].id === id) return POSTS[i];
+    }
+    return null;
+  }
+
   function sorted() {
     return POSTS.slice().sort(function (a, b) {
       return String(b.date || '').localeCompare(String(a.date || ''));
@@ -103,7 +110,8 @@
         '<span class="dot">·</span>' +
         '<time datetime="' + esc(p.date) + '">' + dateOf(p.date).text + '</time>' +
       '</div>' +
-      '<h2 class="post-title' + (isEn ? ' ltr' : '') + '">' + esc(p.title) + '</h2>' +
+      '<h2 class="post-title' + (isEn ? ' ltr' : '') + '">' +
+        '<a href="post.html?p=' + encodeURIComponent(p.id) + '">' + esc(p.title) + '</a></h2>' +
       '<p class="excerpt' + (isEn ? ' ltr' : '') + '">' + esc(p.excerpt || '') + '</p>' +
       tagPills(p.tags) +
     '</li>';
@@ -154,6 +162,30 @@
       postList(list);
   }
 
+  function pagePost() {
+    var p = postById(param('p'));
+    if (!p) {
+      return '<p class="empty">لم أجد هذا النص. ربما تغيّر رابطه.</p>' +
+        '<p style="text-align:center"><a class="back-link" href="index.html">العودة إلى الرئيسية</a></p>';
+    }
+
+    var sec = sectionOf(p.section);
+    var isEn = p.section === 'english' || p.lang === 'en';
+
+    return '<a class="back-link" href="section.html?s=' + encodeURIComponent(p.section) + '">' +
+        (sec.ltr ? '<span class="latin">' + esc(sec.label) + '</span>' : 'رجوع إلى ' + esc(sec.label)) + '</a>' +
+      '<article>' +
+        '<header class="post-head">' +
+          '<div class="post-meta"><time datetime="' + esc(p.date) + '">' + dateOf(p.date).text + '</time></div>' +
+          '<h1' + (isEn ? ' class="ltr"' : '') + '>' + esc(p.title) + '</h1>' +
+          tagPills(p.tags) +
+        '</header>' +
+        '<div class="prose' + (isEn ? ' ltr' : '') + '"' + (isEn ? ' lang="en"' : '') + '>' +
+          (p.body || '') +
+        '</div>' +
+      '</article>';
+  }
+
   /* -------------------------------------------------------------- التشغيل */
 
   var page = document.body.getAttribute('data-page') || 'home';
@@ -164,6 +196,6 @@
   if (head) head.innerHTML = header(page === 'section' ? param('s') : '');
   if (foot) foot.innerHTML = footer();
 
-  var render = { home: pageHome, section: pageSection }[page];
+  var render = { home: pageHome, section: pageSection, post: pagePost }[page];
   if (app && render) app.innerHTML = render();
 })();
