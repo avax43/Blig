@@ -71,7 +71,11 @@
     '<path d="M12 2.4 13.7 10.3 21.6 12 13.7 13.7 12 21.6 10.3 13.7 2.4 12 10.3 10.3Z" ' +
     'fill="#9A4E32" opacity=".85"/></svg>';
 
-  function header(active) {
+  var SEARCH_ICON = '<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true">' +
+    '<circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" stroke-width="1.3"/>' +
+    '<path d="M10.5 10.5 14 14" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>';
+
+  function header(active, page) {
     var nav = SECTIONS.map(function (s) {
       var cur = s.id === active ? ' aria-current="page"' : '';
       return '<a href="section.html?s=' + encodeURIComponent(s.id) + '"' + cur + '>' +
@@ -83,7 +87,10 @@
         '<a class="brand" href="index.html">' + esc(META.name) + '<small>' + esc(META.tagline) + '</small></a>' +
         MARK +
       '</div>' +
-      '<nav class="nav">' + nav + '</nav>' +
+      '<nav class="nav">' + nav +
+        '<a class="nav-search" href="search.html"' + (page === 'search' ? ' aria-current="page"' : '') + '>' +
+          SEARCH_ICON + 'بحث</a>' +
+      '</nav>' +
     '</header>';
   }
 
@@ -179,6 +186,50 @@
       postList(list);
   }
 
+  function pageSearch() {
+    return '<section class="page-head">' +
+        '<h1 class="page-title">بحث</h1>' +
+        '<p class="page-sub">في العناوين والوسوم فقط.</p>' +
+      '</section>' +
+      '<div class="search-box">' + SEARCH_ICON +
+        '<input id="q" type="search" placeholder="اكتب كلمة أو وسمًا" autocomplete="off" enterkeyhint="search">' +
+      '</div>' +
+      '<p class="search-hint" id="hint">جرّب: ترجمة، قراءة، English</p>' +
+      '<div id="results"></div>';
+  }
+
+  function wireSearch() {
+    var input = document.getElementById('q');
+    var out = document.getElementById('results');
+    var hint = document.getElementById('hint');
+    if (!input || !out) return;
+
+    function run() {
+      var q = input.value.trim().toLowerCase();
+      if (!q) {
+        out.innerHTML = '';
+        hint.style.display = '';
+        return;
+      }
+      var hits = sorted().filter(function (p) {
+        var inTitle = String(p.title || '').toLowerCase().indexOf(q) !== -1;
+        var inTags = (p.tags || []).some(function (t) {
+          return String(t).toLowerCase().indexOf(q) !== -1;
+        });
+        return inTitle || inTags;
+      });
+      hint.style.display = 'none';
+      out.innerHTML = hits.length
+        ? '<div class="list-head"><h1>النتائج</h1><span class="count">' + postsWord(hits.length) + '</span></div>' + postList(hits)
+        : '<p class="empty">لا شيء يطابق «' + esc(input.value.trim()) + '».</p>';
+    }
+
+    input.addEventListener('input', run);
+    var pre = param('q');
+    if (pre) input.value = pre;
+    run();
+  }
+
   function pagePost() {
     var p = postById(param('p'));
     if (!p) {
@@ -210,9 +261,11 @@
   var foot = document.getElementById('site-footer');
   var app = document.getElementById('app');
 
-  if (head) head.innerHTML = header(page === 'section' ? param('s') : '');
+  if (head) head.innerHTML = header(page === 'section' ? param('s') : '', page);
   if (foot) foot.innerHTML = footer();
 
-  var render = { home: pageHome, section: pageSection, post: pagePost, tag: pageTag }[page];
+  var render = { home: pageHome, section: pageSection, post: pagePost, tag: pageTag, search: pageSearch }[page];
   if (app && render) app.innerHTML = render();
+
+  if (page === 'search') wireSearch();
 })();
