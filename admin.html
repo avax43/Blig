@@ -132,6 +132,30 @@
     </div>
 
     <div class="card">
+      <h2>المرفقات</h2>
+
+      <label class="drop" for="f-files">
+        <strong>صورة أو صوت أو مستند</strong>
+        <span>حتى ٥ ميجا للملف الواحد · تُرفع إلى المستودع عند النشر</span>
+        <input id="f-files" type="file" multiple hidden accept="image/*,audio/*,.pdf,.doc,.docx">
+      </label>
+
+      <div class="field" style="margin-top:14px">
+        <label for="f-video">فيديو من يوتيوب (رابط غير مدرج)</label>
+        <div class="video-add">
+          <input class="input" id="f-video" dir="ltr" placeholder="https://youtu.be/…" autocomplete="off">
+          <button class="btn" id="btn-video" type="button">إضافة</button>
+        </div>
+      </div>
+
+      <div class="att-rows" id="att-rows"></div>
+
+      <p class="save-note">
+        الفيديو يُضمَّن من يوتيوب ولا يُحفظ في المستودع، أما الصور والصوت والمستندات فتُحفظ مع النص.
+      </p>
+    </div>
+
+    <div class="card">
       <h2>الحفظ</h2>
       <div class="actions">
         <button class="btn" id="btn-draft" type="button">حفظ مسودة</button>

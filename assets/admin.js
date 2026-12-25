@@ -17,6 +17,7 @@
   var state = {
     token: '',
     tags: [],
+    attachments: [],
     font: 'naskh',
     editingId: null
   };
@@ -65,6 +66,27 @@
     t.classList.add('on');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.classList.remove('on'); }, 2800);
+  }
+
+  function humanSize(bytes) {
+    if (!bytes) return '0 KB';
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function typeOf(file) {
+    var mime = file.type || '';
+    if (mime.indexOf('image') === 0) return 'image';
+    if (mime.indexOf('audio') === 0) return 'audio';
+    return 'file';
+  }
+
+  function youtubeId(url) {
+    var m = String(url || '').match(
+      /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
+    );
+    return m ? m[1] : '';
   }
 
   /* ------------------------------------------------------------- GitHub */
@@ -280,6 +302,68 @@
     return n;
   }
 
+  function renderAtts() {
+    var box = $('att-rows');
+    box.innerHTML = '';
+
+    state.attachments.forEach(function (a, i) {
+      var label = a.type === 'image' ? 'IMG' : a.type === 'audio' ? 'AUD'
+                : a.type === 'video' ? 'VID'
+                : (String(a.name || '').split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+      var row = document.createElement('div');
+      row.className = 'att-row';
+      row.innerHTML =
+        '<span class="ico">' + esc(label) + '</span>' +
+        '<span class="an"><b dir="auto">' + esc(a.name) + '</b><i>' + esc(a.size || '') + '</i></span>' +
+        '<button class="rm" type="button" aria-label="حذف">×</button>';
+      row.querySelector('.rm').addEventListener('click', function () {
+        state.attachments.splice(i, 1);
+        renderAtts();
+      });
+      box.appendChild(row);
+    });
+  }
+
+  function wireFiles() {
+    $('f-files').addEventListener('change', function (e) {
+      var files = Array.prototype.slice.call(e.target.files || []);
+      files.forEach(function (f) {
+        if (f.size > 5 * 1024 * 1024) {
+          toast('«' + f.name + '» أكبر من ٥ ميجا.');
+          return;
+        }
+        state.attachments.push({
+          type: typeOf(f),
+          name: f.name,
+          size: humanSize(f.size),
+          bytes: f.size,
+          file: f
+        });
+      });
+      if (files.length) renderAtts();
+      e.target.value = '';
+    });
+
+    $('btn-video').addEventListener('click', function () {
+      var url = $('f-video').value.trim();
+      if (!url) return;
+      var id = youtubeId(url);
+      if (!id) {
+        toast('لم أتعرّف على رابط يوتيوب.');
+        return;
+      }
+      state.attachments.push({
+        type: 'video',
+        name: 'فيديو يوتيوب',
+        size: 'embed',
+        url: 'https://www.youtube.com/watch?v=' + id
+      });
+      $('f-video').value = '';
+      renderAtts();
+      toast('أُضيف الفيديو.');
+    });
+  }
+
   /* ------------------------------------------------------ النموذج والحفظ */
 
   function collect() {
@@ -294,7 +378,15 @@
       excerpt: text.slice(0, 150) + (text.length > 150 ? '…' : ''),
       body: body,
       font: state.font,
-      lang: $('f-section').value === 'english' ? 'en' : 'ar'
+      lang: $('f-section').value === 'english' ? 'en' : 'ar',
+      attachments: state.attachments.map(function (a) {
+        return {
+          type: a.type,
+          name: a.name,
+          size: a.size || '',
+          url: a.url || ''
+        };
+      })
     };
   }
 
@@ -312,7 +404,11 @@
     state.tags = (post.tags || []).slice();
     setFont(post.font || 'naskh');
     $('editor').innerHTML = post.body || '';
+    state.attachments = (post.attachments || []).map(function (a) {
+      return { type: a.type, name: a.name, size: a.size, url: a.url };
+    });
     renderTags();
+    renderAtts();
     countWords();
     $('form-title').textContent = post.id ? 'تعديل: ' + (post.title || '') : 'نص جديد';
   }
@@ -377,7 +473,9 @@
     renderList();
     wireTags();
     wireToolbar();
+    wireFiles();
     renderTags();
+    renderAtts();
     countWords();
 
     $('btn-draft').addEventListener('click', saveDraft);

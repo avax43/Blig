@@ -230,6 +230,61 @@
     run();
   }
 
+  function youtubeId(url) {
+    var m = String(url || '').match(
+      /(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/
+    );
+    return m ? m[1] : '';
+  }
+
+  function attachBlock(p) {
+    var atts = p.attachments || [];
+    if (!atts.length) return '';
+
+    var images = atts.filter(function (a) { return a.type === 'image'; });
+    var videos = atts.filter(function (a) { return a.type === 'video'; });
+    var audios = atts.filter(function (a) { return a.type === 'audio'; });
+    var files = atts.filter(function (a) {
+      return a.type !== 'image' && a.type !== 'video' && a.type !== 'audio';
+    });
+
+    var html = '';
+
+    html += images.map(function (a) {
+      return '<figure class="att-figure"><img src="' + esc(a.url) + '" alt="' + esc(a.name || '') + '" loading="lazy"></figure>';
+    }).join('');
+
+    html += videos.map(function (a) {
+      var id = youtubeId(a.url);
+      if (!id) return '';
+      return '<div class="embed"><iframe src="https://www.youtube-nocookie.com/embed/' + esc(id) + '"' +
+        ' title="' + esc(a.name || 'فيديو') + '" loading="lazy" allowfullscreen' +
+        ' allow="accelerometer; encrypted-media; picture-in-picture; fullscreen"></iframe></div>';
+    }).join('');
+
+    html += audios.map(function (a) {
+      return '<div class="audio-box">' +
+        '<span class="a-name">' + esc(a.name || '') + '</span>' +
+        '<audio controls preload="metadata" dir="ltr" src="' + esc(a.url) + '"></audio>' +
+      '</div>';
+    }).join('');
+
+    html += files.map(function (a) {
+      var ext = (String(a.name || '').split('.').pop() || 'FILE').toUpperCase().slice(0, 4);
+      return '<a class="attach" href="' + esc(a.url) + '">' +
+        '<span class="ico">' + esc(ext) + '</span>' +
+        '<span class="a-text">' +
+          '<span class="a-name">' + esc(a.name || '') + '</span>' +
+          '<span class="a-size">' + esc(a.size || '') + '</span>' +
+        '</span>' +
+        '<span class="a-dl">فتح</span>' +
+      '</a>';
+    }).join('');
+
+    return '<section class="attachments">' +
+      '<h2>مرفقات · ' + atts.length + '</h2>' + html + '</section>';
+  }
+
   function pagePost() {
     var p = postById(param('p'));
     if (!p) {
@@ -252,6 +307,7 @@
           (isEn ? ' lang="en"' : '') + '>' +
           (p.body || '') +
         '</div>' +
+        attachBlock(p) +
       '</article>';
   }
 
