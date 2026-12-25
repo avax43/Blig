@@ -120,6 +120,156 @@
     });
   }
 
+  function b64utf8(text) {
+    var bytes = new TextEncoder().encode(text);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+
+  function unb64utf8(b64) {
+    var bin = atob(String(b64 || '').replace(/\s/g, ''));
+    var bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function bytesToB64(buffer) {
+    var bytes = new Uint8Array(buffer);
+    var bin = '';
+    for (var i = 0; i < bytes.length; i += 0x8000) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    }
+    return btoa(bin);
+  }
+
+  /* التزام واحد يحمل عدة ملفات: صورة أو صوت أو نص. */
+  function commitFiles(files, message, attempt) {
+    attempt = attempt || 0;
+    var headSha, baseTree;
+
+    return api('GET', '/repos/' + REPO + '/git/ref/heads/main')
+      .then(function (ref) {
+        headSha = ref.object.sha;
+        return api('GET', '/repos/' + REPO + '/git/commits/' + headSha);
+      })
+      .then(function (commit) {
+        baseTree = commit.tree.sha;
+        return files.reduce(function (chain, f) {
+          return chain.then(function (entries) {
+            return api('POST', '/repos/' + REPO + '/git/blobs', {
+              content: f.b64,
+              encoding: 'base64'
+            }).then(function (blob) {
+              entries.push({ path: f.path, mode: '100644', type: 'blob', sha: blob.sha });
+              return entries;
+            });
+          });
+        }, Promise.resolve([]));
+      })
+      .then(function (entries) {
+        return api('POST', '/repos/' + REPO + '/git/trees', {
+          base_tree: baseTree,
+          tree: entries
+        });
+      })
+      .then(function (tree) {
+        return api('POST', '/repos/' + REPO + '/git/commits', {
+          message: message,
+          tree: tree.sha,
+          parents: [headSha]
+        });
+      })
+      .then(function (commit) {
+        return api('PATCH', '/repos/' + REPO + '/git/refs/heads/main', { sha: commit.sha })
+          .then(function () { return commit; });
+      })
+      .catch(function (err) {
+        if (attempt < 1 && (err.status === 409 || err.status === 422)) {
+          return commitFiles(files, message, attempt + 1);
+        }
+        throw err;
+      });
+  }
+
+  function readPostsFile() {
+    return api('GET', '/repos/' + REPO + '/contents/data/posts.js').then(function (res) {
+      var text = unb64utf8(res.content);
+      var holder = {};
+      new Function('window', text)(holder);
+      return {
+        meta: holder.BLOG_META || window.BLOG_META,
+        sections: holder.BLOG_SECTIONS || SECTIONS,
+        posts: holder.BLOG_POSTS || []
+      };
+    });
+  }
+
+  /* الملف يُكتب بصيغة مقروءة، كما لو كُتب بيد */
+  function q(str) {
+    return "'" + String(str == null ? '' : str)
+      .replace(/\\/g, '\\\\')
+      .replace(/'/g, "\\'")
+      .replace(/\n/g, '\\n') + "'";
+  }
+
+  function serialize(data) {
+    var out = [];
+    out.push('/* ============================================================');
+    out.push('   محتوى الموقع');
+    out.push('   كل نص كائن في هذه القائمة، والصفحات تُبنى منها.');
+    out.push('   الحقول: id, section, title, date, tags, excerpt, body, attachments');
+    out.push('   ============================================================ */');
+    out.push('');
+    out.push('window.BLOG_META = {');
+    out.push('  name: ' + q(data.meta.name) + ',');
+    out.push('  tagline: ' + q(data.meta.tagline) + ',');
+    if (data.meta.intro) out.push('  intro: ' + q(data.meta.intro) + ',');
+    out.push('  year: ' + (data.meta.year || new Date().getFullYear()));
+    out.push('};');
+    out.push('');
+    out.push('window.BLOG_SECTIONS = [');
+    data.sections.forEach(function (sec, i) {
+      out.push('  {');
+      out.push('    id: ' + q(sec.id) + ',');
+      out.push('    label: ' + q(sec.label) + ',');
+      if (sec.ltr) out.push('    ltr: true,');
+      out.push('    desc: ' + q(sec.desc || ''));
+      out.push('  }' + (i < data.sections.length - 1 ? ',' : ''));
+    });
+    out.push('];');
+    out.push('');
+    out.push('window.BLOG_POSTS = [');
+    data.posts.forEach(function (p, i) {
+      out.push('  {');
+      out.push('    id: ' + q(p.id) + ',');
+      out.push('    section: ' + q(p.section) + ',');
+      out.push('    title: ' + q(p.title) + ',');
+      out.push('    date: ' + q(p.date) + ',');
+      out.push('    tags: [' + (p.tags || []).map(q).join(', ') + '],');
+      out.push('    excerpt: ' + q(p.excerpt || '') + ',');
+      out.push('    body: `');
+      out.push(String(p.body || '').replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${').trim());
+      out.push('`,');
+      out.push('    font: ' + q(p.font || 'naskh') + ',');
+      out.push('    lang: ' + q(p.lang || (p.section === 'english' ? 'en' : 'ar')) +
+        ((p.attachments && p.attachments.length) ? ',' : ''));
+      if (p.attachments && p.attachments.length) {
+        out.push('    attachments: [');
+        p.attachments.forEach(function (a, j) {
+          out.push('      { type: ' + q(a.type) + ', name: ' + q(a.name) +
+            ', size: ' + q(a.size || '') + ', url: ' + q(a.url || '') + ' }' +
+            (j < p.attachments.length - 1 ? ',' : ''));
+        });
+        out.push('    ]');
+      }
+      out.push('  }' + (i < data.posts.length - 1 ? ',' : ''));
+    });
+    out.push('];');
+    out.push('');
+    return out.join('\n');
+  }
+
   /* ------------------------------------------------------------- البوابة */
 
   function openPanel() {
@@ -187,12 +337,19 @@
           '<span class="pr-meta">' + esc(sectionLabel(p.section)) + ' · ' + dateText(p.date) + '</span>' +
         '</span>' +
         '<button class="btn" type="button" data-edit="' + esc(p.id) + '">تعديل</button>' +
+        '<button class="btn btn-danger" type="button" data-del="' + esc(p.id) + '">حذف</button>' +
       '</div>';
     }).join('');
 
     rows.querySelectorAll('[data-edit]').forEach(function (b) {
       b.addEventListener('click', function () {
         loadPost(b.getAttribute('data-edit'));
+      });
+    });
+
+    rows.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        deletePost(b.getAttribute('data-del'));
       });
     });
   }
@@ -458,6 +615,112 @@
     } catch (e) {}
   }
 
+
+  /* ------------------------------------------------------------- النشر */
+
+  function extOf(name) {
+    var m = String(name || '').match(/\.([A-Za-z0-9]{1,5})$/);
+    return m ? '.' + m[1].toLowerCase() : '';
+  }
+
+  function setBusy(on, note) {
+    $('btn-publish').disabled = on;
+    $('btn-draft').disabled = on;
+    $('btn-publish').textContent = on ? 'جارٍ النشر…' : 'نشر';
+    $('publish-note').textContent = note ||
+      'النشر يكتب النص في المستودع، ويحتاج نصف دقيقة ليظهر على الموقع.';
+  }
+
+  function publishPost() {
+    var post = collect();
+    var err = validate(post);
+    if (err) { toast(err); return; }
+
+    var isUpdate = !!state.editingId;
+    setBusy(true, 'جارٍ رفع الملفات…');
+
+    readPostsFile().then(function (data) {
+      var files = [];
+      var pending = state.attachments.filter(function (a) {
+        return a.type !== 'video' && a.file && !a.url;
+      });
+
+      return pending.reduce(function (chain, a, i) {
+        return chain.then(function () {
+          return a.file.arrayBuffer().then(function (buf) {
+            var path = 'media/' + post.id + '-' + (i + 1) + extOf(a.name);
+            files.push({ path: path, b64: bytesToB64(buf) });
+            a.url = path;
+          });
+        });
+      }, Promise.resolve()).then(function () {
+        post.attachments = state.attachments.map(function (a) {
+          return { type: a.type, name: a.name, size: a.size || '', url: a.url || '' };
+        });
+
+        var idx = -1;
+        for (var i = 0; i < data.posts.length; i++) {
+          if (data.posts[i].id === post.id) { idx = i; break; }
+        }
+        if (idx >= 0) data.posts[idx] = post;
+        else data.posts.push(post);
+
+        files.push({ path: 'data/posts.js', b64: b64utf8(serialize(data)) });
+
+        var message = (isUpdate ? 'Update: ' : 'Publish: ') + post.title;
+        setBusy(true, 'جارٍ حفظ النص في المستودع…');
+        return commitFiles(files, message).then(function (commit) {
+          return { data: data, post: post, commit: commit };
+        });
+      });
+    }).then(function (res) {
+      window.BLOG_POSTS = res.data.posts;
+      POSTS.length = 0;
+      res.data.posts.forEach(function (p) { POSTS.push(p); });
+      state.editingId = res.post.id;
+      $('form-title').textContent = 'تعديل: ' + res.post.title;
+      renderList();
+      setBusy(false, 'نُشر. يظهر على الموقع خلال نصف دقيقة.');
+      toast('نُشر النص. رقم الالتزام ' + res.commit.sha.slice(0, 7));
+    }).catch(function (e) {
+      setBusy(false);
+      toast(e.status === 401 || e.status === 403
+        ? 'الرمز لا يملك صلاحية الكتابة في المستودع.'
+        : 'تعذّر النشر: ' + e.message);
+    });
+  }
+
+  function deletePost(id) {
+    var title = '';
+    for (var i = 0; i < POSTS.length; i++) {
+      if (POSTS[i].id === id) title = POSTS[i].title;
+    }
+    if (!title) return;
+    if (!window.confirm('حذف «' + title + '»؟')) return;
+
+    setBusy(true, 'جارٍ الحذف…');
+    readPostsFile().then(function (data) {
+      data.posts = data.posts.filter(function (p) { return p.id !== id; });
+      return commitFiles(
+        [{ path: 'data/posts.js', b64: b64utf8(serialize(data)) }],
+        'Delete: ' + title
+      ).then(function (commit) {
+        return { data: data, commit: commit };
+      });
+    }).then(function (res) {
+      window.BLOG_POSTS = res.data.posts;
+      POSTS.length = 0;
+      res.data.posts.forEach(function (p) { POSTS.push(p); });
+      if (state.editingId === id) resetForm();
+      renderList();
+      setBusy(false, 'حُذف النص.');
+      toast('حُذف النص. رقم الالتزام ' + res.commit.sha.slice(0, 7));
+    }).catch(function (e) {
+      setBusy(false);
+      toast('تعذّر الحذف: ' + e.message);
+    });
+  }
+
   /* ------------------------------------------------------------ التشغيل */
 
   var started = false;
@@ -478,6 +741,7 @@
     renderAtts();
     countWords();
 
+    $('btn-publish').addEventListener('click', publishPost);
     $('btn-draft').addEventListener('click', saveDraft);
     $('btn-new').addEventListener('click', resetForm);
     $('btn-reset').addEventListener('click', function () {
