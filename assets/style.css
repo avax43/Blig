@@ -248,21 +248,27 @@ main {
   border-bottom: 0;
 }
 
-.post-item .meta {
-  display: block;
+.post-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 5px;
   font-family: var(--f-sans);
   font-size: 11.5px;
   color: var(--faint);
 }
 
-.post-item .meta a {
+.post-meta .sec {
   color: var(--accent-ink);
   font-weight: 500;
   text-decoration: none;
 }
 
-.post-item h2 {
+.post-meta .dot {
+  color: var(--rule);
+}
+
+.post-title {
   margin: 0;
   font-family: var(--f-naskh);
   font-size: 21px;
@@ -270,15 +276,7 @@ main {
   line-height: 1.6;
 }
 
-.post-item h2 a {
-  text-decoration: none;
-}
-
-.post-item h2 a:hover {
-  color: var(--accent-ink);
-}
-
-.post-item h2.ltr {
+.post-title.ltr {
   direction: ltr;
   text-align: right;
   font-family: var(--f-kufi);
@@ -286,14 +284,14 @@ main {
   font-weight: 600;
 }
 
-.post-item p {
+.excerpt {
   margin: 6px 0 0;
   font-size: 15px;
   line-height: 1.85;
   color: var(--soft);
 }
 
-.post-item p.ltr {
+.excerpt.ltr {
   direction: ltr;
   text-align: right;
 }
@@ -344,4 +342,41 @@ main {
 .site-footer a {
   color: var(--soft);
   text-decoration: none;
+}
+
+/* صفحة القسم */
+
+.page-head {
+  padding-top: 2px;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--f-naskh);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.page-title.ltr {
+  direction: ltr;
+  text-align: right;
+  font-family: var(--f-kufi);
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.page-sub {
+  margin: 8px 0 0;
+  max-width: 46ch;
+  font-size: 15.5px;
+  line-height: 1.9;
+  color: var(--soft);
+}
+
+.empty {
+  padding: 34px 0 10px;
+  text-align: center;
+  font-size: 15.5px;
+  color: var(--soft);
 }

@@ -7,91 +7,13 @@
 <title>Blig · أكتب، أترجم، وأقرأ</title>
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body data-page="home">
 
-<header class="masthead">
-  <div class="brand-row">
-    <a class="brand" href="index.html">عبدالرحمن حميدة<small>أكتب، أترجم، وأقرأ</small></a>
-    <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 13.7 10.3 21.6 12 13.7 13.7 12 21.6 10.3 13.7 2.4 12 10.3 10.3Z" fill="#9A4E32" opacity=".85"/></svg>
-  </div>
-  <nav class="nav">
-    <a href="#">ترجمات</a>
-    <a href="#">كتابات</a>
-    <a href="#"><span class="latin">Writings in English</span></a>
-    <a href="#">عن</a>
-  </nav>
-</header>
+<div id="site-header"></div>
+<main id="app"></main>
+<div id="site-footer"></div>
 
-<main>
-  <p class="intro">أكتب هنا ما أقرأه وأترجمه، وأحتفظ بنصوصي بالإنجليزية. مكان شخصي، لا جدول نشر ولا اشتراك.</p>
-
-  <ul class="sections">
-    <li>
-      <a class="section-card" href="#">
-        <span class="sc-text">
-          <span class="sc-name">ترجمات</span>
-          <span class="sc-desc">نصوص أنقلها إلى العربية، بتصرّف يخدم المعنى لا الحرف.</span>
-        </span>
-        <span class="sc-count">نص واحد</span>
-      </a>
-    </li>
-    <li>
-      <a class="section-card" href="#">
-        <span class="sc-text">
-          <span class="sc-name">كتابات</span>
-          <span class="sc-desc">مقالات وخواطر، أكثرها عن القراءة والانتظار والأشياء الصغيرة.</span>
-        </span>
-        <span class="sc-count">نصان</span>
-      </a>
-    </li>
-    <li>
-      <a class="section-card" href="#">
-        <span class="sc-text">
-          <span class="sc-name ltr">Writings in English</span>
-          <span class="sc-desc" dir="auto">Notes I write in English, mostly about language and learning.</span>
-        </span>
-        <span class="sc-count">نص واحد</span>
-      </a>
-    </li>
-  </ul>
-
-  <div class="list-head">
-    <h1>أحدث النصوص</h1>
-    <span class="count">4 نصوص</span>
-  </div>
-
-  <ul class="posts">
-    <li class="post-item">
-      <span class="meta"><a href="#">ترجمات</a> · 18 ديسمبر 2026</span>
-      <h2><a href="#">الكتابة كفعلٍ بطيء</a></h2>
-      <p>الكتابة ليست نقلًا لما نعرفه، بل الطريقة التي نعرف بها ما لم نكن نعرفه بعد.</p>
-      <div class="tags"><a class="tag" dir="auto" href="#">#ترجمة</a><a class="tag" dir="auto" href="#">#الكتابة</a><a class="tag" dir="auto" href="#">#تأملات</a></div>
-    </li>
-    <li class="post-item">
-      <span class="meta"><a href="#">كتابات</a> · 11 ديسمبر 2026</span>
-      <h2><a href="#">عن القراءة في زمنٍ ضائع</a></h2>
-      <p>لم أعد أقرأ لأصل إلى آخر صفحة، بل لأقيم في منتصفها قليلًا.</p>
-      <div class="tags"><a class="tag" dir="auto" href="#">#قراءة</a><a class="tag" dir="auto" href="#">#فلسفة</a><a class="tag" dir="auto" href="#">#يوميات</a></div>
-    </li>
-    <li class="post-item">
-      <span class="meta"><a href="#"><span class="latin">Writings in English</span></a> · 4 ديسمبر 2026</span>
-      <h2 class="ltr"><a href="#">The Quiet Hours of a Second Language</a></h2>
-      <p class="ltr" dir="auto">What I learned about English from the hours nobody counts: the slow reading, the wrong sentences, the listening in the dark.</p>
-      <div class="tags"><a class="tag" dir="auto" href="#">#English</a><a class="tag" dir="auto" href="#">#language</a><a class="tag" dir="auto" href="#">#learning</a></div>
-    </li>
-    <li class="post-item">
-      <span class="meta"><a href="#">كتابات</a> · 27 نوفمبر 2026</span>
-      <h2><a href="#">ثلاثة كتب علّمتني الانتظار</a></h2>
-      <p>ليست الكتب التي أعطتني إجابات، بل التي جعلتني أحتمل غيابها.</p>
-      <div class="tags"><a class="tag" dir="auto" href="#">#كتب</a><a class="tag" dir="auto" href="#">#قراءة</a><a class="tag" dir="auto" href="#">#تأملات</a></div>
-    </li>
-  </ul>
-</main>
-
-<footer class="site-footer">
-  <span>© 2026 عبدالرحمن حميدة</span>
-  <a href="#">عن الموقع</a>
-</footer>
-
+<script src="data/posts.js"></script>
+<script src="assets/app.js"></script>
 </body>
 </html>
