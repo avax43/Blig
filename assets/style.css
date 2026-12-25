@@ -1,7 +1,9 @@
-/* التصميم: ألوان ومسافات وحدود. الخطوط والاتجاه في الخطوة التالية. */
+/* الخطوط والاتجاه: عربي من اليمين إلى اليسار، وثلاث عائلات موجودة على أندرويد
+   بلا تحميل أي خط من الشبكة. */
 
 :root {
   --paper: #FBF7F0;
+  --paper-deep: #F5EFE3;
   --card: #FFFDF9;
   --ink: #201B15;
   --ink-2: #3A332B;
@@ -12,24 +14,40 @@
   --accent: #9A4E32;
   --accent-ink: #7C3D26;
   --accent-soft: #F4E7DC;
+
+  --f-naskh: "Noto Naskh Arabic", "Amiri", "Times New Roman", serif;
+  --f-kufi: "Noto Kufi Arabic", "Segoe UI", system-ui, sans-serif;
+  --f-sans: "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif;
+
   --wrap: 640px;
+  --pad: 20px;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--paper);
   color: var(--ink);
-  font-family: system-ui, sans-serif;
-  font-size: 16px;
-  line-height: 1.75;
+  font-family: var(--f-naskh);
+  font-size: 17px;
+  line-height: 1.95;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
 }
 
 a {
   color: inherit;
+}
+
+.latin {
+  unicode-bidi: isolate;
 }
 
 .masthead,
@@ -37,41 +55,70 @@ main,
 .site-footer {
   max-width: var(--wrap);
   margin: 0 auto;
-  padding-left: 20px;
-  padding-right: 20px;
+  padding-inline: var(--pad);
 }
 
 /* الترويسة */
 
 .masthead {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
   padding-top: 24px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--rule);
+}
+
+.brand-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 14px;
 }
 
 .brand {
-  font-size: 17px;
-  font-weight: 700;
+  font-family: var(--f-kufi);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.6;
   text-decoration: none;
   color: var(--ink);
 }
 
 .brand small {
   display: block;
-  margin-top: 2px;
+  margin-top: 3px;
+  font-family: var(--f-sans);
   font-size: 11px;
   font-weight: 400;
   color: var(--faint);
 }
 
-.nav a {
-  margin-left: 16px;
+.brand-mark {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 26px;
+  align-self: center;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 18px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--f-kufi);
   font-size: 12.5px;
-  text-decoration: none;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav a {
+  padding-bottom: 2px;
+  border-bottom: 1.5px solid transparent;
   color: var(--soft);
+  text-decoration: none;
+  white-space: nowrap;
 }
 
 .nav a:hover {
@@ -86,52 +133,63 @@ main {
 }
 
 .intro {
-  margin: 0 0 24px;
-  font-size: 17px;
-  line-height: 1.85;
+  margin: 0 0 22px;
+  max-width: 44ch;
+  font-size: 17.5px;
+  line-height: 1.95;
   color: var(--ink-2);
-  max-width: 46ch;
 }
 
 /* قائمة الأقسام */
 
 .sections {
-  list-style: none;
-  margin: 0 0 8px;
-  padding: 0;
   display: flex;
   flex-direction: column;
   gap: 10px;
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
 }
 
 .section-card {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding: 14px 16px;
-  background: var(--card);
   border: 1px solid var(--rule);
   border-radius: 14px;
-  text-decoration: none;
+  background: var(--card);
   color: inherit;
+  text-decoration: none;
 }
 
 .section-card:hover {
   border-color: var(--accent-soft);
 }
 
+.sc-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .sc-name {
   display: block;
+  font-family: var(--f-kufi);
   font-size: 15px;
-  font-weight: 700;
-  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.7;
+}
+
+.sc-name.ltr {
+  direction: ltr;
+  text-align: right;
 }
 
 .sc-desc {
-  flex: 1 1 auto;
   display: block;
-  font-size: 13px;
-  line-height: 1.7;
+  margin-top: 2px;
+  font-size: 13.5px;
+  line-height: 1.75;
   color: var(--soft);
 }
 
@@ -141,6 +199,7 @@ main {
   border: 1px solid var(--rule);
   border-radius: 999px;
   background: var(--paper);
+  font-family: var(--f-sans);
   font-size: 11px;
   color: var(--faint);
 }
@@ -151,6 +210,7 @@ main {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
   margin: 30px 0 2px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--rule);
@@ -158,13 +218,15 @@ main {
 
 .list-head h1 {
   margin: 0;
+  font-family: var(--f-kufi);
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.4px;
   color: var(--ink-2);
 }
 
 .list-head .count {
+  font-family: var(--f-sans);
   font-size: 11px;
   color: var(--faint);
 }
@@ -172,9 +234,9 @@ main {
 /* النصوص */
 
 .posts {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .post-item {
@@ -188,19 +250,23 @@ main {
 
 .post-item .meta {
   display: block;
+  margin-bottom: 5px;
+  font-family: var(--f-sans);
   font-size: 11.5px;
   color: var(--faint);
-  margin-bottom: 4px;
 }
 
 .post-item .meta a {
   color: var(--accent-ink);
+  font-weight: 500;
   text-decoration: none;
 }
 
 .post-item h2 {
   margin: 0;
-  font-size: 20px;
+  font-family: var(--f-naskh);
+  font-size: 21px;
+  font-weight: 700;
   line-height: 1.6;
 }
 
@@ -212,11 +278,24 @@ main {
   color: var(--accent-ink);
 }
 
+.post-item h2.ltr {
+  direction: ltr;
+  text-align: right;
+  font-family: var(--f-kufi);
+  font-size: 18.5px;
+  font-weight: 600;
+}
+
 .post-item p {
   margin: 6px 0 0;
-  font-size: 14.5px;
-  line-height: 1.8;
+  font-size: 15px;
+  line-height: 1.85;
   color: var(--soft);
+}
+
+.post-item p.ltr {
+  direction: ltr;
+  text-align: right;
 }
 
 /* الوسوم */
@@ -232,8 +311,10 @@ main {
   padding: 1px 9px;
   border: 1px solid var(--rule);
   border-radius: 999px;
-  background: var(--rule-soft);
+  background: var(--paper-deep);
+  font-family: var(--f-sans);
   font-size: 11px;
+  line-height: 1.8;
   color: var(--soft);
   text-decoration: none;
   white-space: nowrap;
@@ -241,19 +322,21 @@ main {
 
 .tag:hover {
   color: var(--accent-ink);
-  border-color: var(--accent-soft);
+  border-color: #DFCDBC;
 }
 
 /* التذييل */
 
 .site-footer {
   display: flex;
+  align-items: baseline;
   justify-content: space-between;
   gap: 12px;
   margin-top: 8px;
   padding-top: 18px;
   padding-bottom: 34px;
   border-top: 1px solid var(--rule);
+  font-family: var(--f-sans);
   font-size: 11px;
   color: var(--faint);
 }
