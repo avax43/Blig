@@ -276,6 +276,14 @@ main {
   line-height: 1.6;
 }
 
+.post-title a {
+  text-decoration: none;
+}
+
+.post-title a:hover {
+  color: var(--accent-ink);
+}
+
 .post-title.ltr {
   direction: ltr;
   text-align: right;
@@ -342,6 +350,16 @@ main {
 .site-footer a {
   color: var(--soft);
   text-decoration: none;
+}
+
+/* عنوان صغير فوق العنوان */
+
+.kicker {
+  margin: 0 0 6px;
+  font-family: var(--f-kufi);
+  font-size: 11px;
+  letter-spacing: 0.6px;
+  color: var(--accent);
 }
 
 /* صفحة القسم */

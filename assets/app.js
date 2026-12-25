@@ -162,6 +162,23 @@
       postList(list);
   }
 
+  function pageTag() {
+    var t = param('t');
+    var list = sorted().filter(function (p) {
+      return (p.tags || []).indexOf(t) !== -1;
+    });
+
+    return '<section class="page-head">' +
+        '<p class="kicker">وسم</p>' +
+        '<h1 class="page-title">#' + esc(t) + '</h1>' +
+        '<p class="page-sub">' +
+          (list.length ? postsWord(list.length) + ' تحت هذا الوسم، الأحدث أولًا.'
+                       : 'لا نصوص تحت هذا الوسم بعد.') +
+        '</p>' +
+      '</section>' +
+      postList(list);
+  }
+
   function pagePost() {
     var p = postById(param('p'));
     if (!p) {
@@ -196,6 +213,6 @@
   if (head) head.innerHTML = header(page === 'section' ? param('s') : '');
   if (foot) foot.innerHTML = footer();
 
-  var render = { home: pageHome, section: pageSection, post: pagePost }[page];
+  var render = { home: pageHome, section: pageSection, post: pagePost, tag: pageTag }[page];
   if (app && render) app.innerHTML = render();
 })();
