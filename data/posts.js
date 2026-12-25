@@ -1,7 +1,7 @@
 /* ============================================================
    محتوى الموقع
    كل نص كائن في هذه القائمة، والصفحات تُبنى منها.
-   الحقول: id, section, title, date, tags, excerpt, body
+   الحقول: id, section, title, date, tags, excerpt, body, attachments
    ============================================================ */
 
 window.BLOG_META = {
@@ -48,6 +48,8 @@ window.BLOG_POSTS = [
 <p>وهذا ما أعجبني في النص الأصلي الذي أترجمه هنا: صاحبه لا يحاول أن يقنعك بشيء، بل يتركك تراقب كيف يتشكّل رأيه على الورق. <span class="c-terra">الترجمة في هذه الحالة لا تنقل معنى، بل تنقل ترددًا</span>، وهذا أصعب ما في المهنة.</p>
 <p class="demo-note">نصٌّ تجريبيّ للمعاينة. الترجمة المنشورة هنا مختصرة، والنص الأصلي مرفق للاطّلاع.</p>
 `,
+    font: 'naskh',
+    lang: 'ar',
     attachments: [
       { type: 'image', name: 'صفحة من دفتر القراءة.svg', size: '1 KB', url: 'media/notebook.svg' },
       { type: 'audio', name: 'قراءة صوتية للفقرة الأولى.mp3', size: '28 KB', url: 'media/qiraa.mp3' },
@@ -71,7 +73,9 @@ window.BLOG_POSTS = [
 <p>والمفارقة أنني بدأت أفهم النصوص القديمة أكثر حين توقفت عن محاولة فهمها كاملة. صارت الجملة الغامضة تدعو للجلوس، لا للاستفسار. <span class="c-green">الغموض ليس عيبًا في النص، أحيانًا هو مكانه</span>.</p>
 <p>هذه الصفحة ليست نصيحة. هي ملاحظة أكتبها لنفسي قبل أن أنساها: <mark>لم يفت الوقت على القراءة البطيئة، لكنه سيفوت إن ظللت أنتظر الوقت المناسب لها</mark>.</p>
 <p class="demo-note">نصٌّ تجريبيّ للمعاينة.</p>
-`
+`,
+    font: 'naskh',
+    lang: 'ar'
   },
   {
     id: 'quiet-hours',
@@ -89,7 +93,9 @@ window.BLOG_POSTS = [
 <p>I read slowly in English, and for a long time I was embarrassed by that. Now I think slowness is the whole point: it is the only speed at which I can hear the difference between what a writer said and what I expected them to say.</p>
 <p>So this section is not a place for polished essays. It is where I keep the notes I write in my second language, with the mistakes left where they fell.</p>
 <p class="demo-note">A demo post for the preview.</p>
-`
+`,
+    font: 'naskh',
+    lang: 'en'
   },
   {
     id: 'thalatha-kutub',
@@ -108,6 +114,21 @@ window.BLOG_POSTS = [
 <p>قرأته ثلاث مرات، وفي كل مرة كان يبدو كتابًا آخر. <strong>هذا هو أفضل تعريف عرفته للأدب: النص الذي لا ينتهي بانتهاء صفحاته</strong>.</p>
 <p>ما يجمع هذه الثلاثة ليس موضوعها، بل أنها فرضت عليّ انتظارًا. <mark>الكتاب الجيد لا يمنحك ما تريد في الوقت الذي تريده</mark>، وهذا في رأيي أعلى ما يمكن أن يفعله كتاب.</p>
 <p class="demo-note">نصٌّ تجريبيّ للمعاينة.</p>
-`
+`,
+    font: 'naskh',
+    lang: 'ar'
+  },
+  {
+    id: 'منشور-تجريبي-zxpks',
+    section: 'writing',
+    title: 'منشور تجريبي',
+    date: '2026-12-25',
+    tags: ['اختبار'],
+    excerpt: 'هذا نص مكتوب من اللوحة لاختبار النشر، وسيُحذف بعد قليل.',
+    body: `
+<p>هذا نص مكتوب من اللوحة لاختبار النشر، وسيُحذف بعد قليل.</p>
+`,
+    font: 'naskh',
+    lang: 'ar'
   }
 ];
