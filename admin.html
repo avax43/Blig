@@ -15,24 +15,14 @@
 <section class="gate" id="gate" hidden>
   <div class="gate-card">
     <h1>لوحة النشر</h1>
-    <p>الصفحة غير مرتبطة من الموقع. لكتابة نص ونشره تحتاج رمزًا واحدًا يُحفظ في هذا المتصفح.</p>
-    <ol>
-      <li>من GitHub: <code>Settings → Developer settings → Fine-grained tokens</code></li>
-      <li>Repository access: <code>avax43/Blig</code> فقط</li>
-      <li>Permissions: <code>Contents: Read and write</code></li>
-    </ol>
     <form id="gate-form" autocomplete="off">
       <div class="field">
         <label for="token">الرمز</label>
-        <input class="input" id="token" type="password" dir="ltr" placeholder="github_pat_…">
+        <input class="input" id="token" type="password" dir="ltr" placeholder="••••••">
       </div>
-      <p class="gate-error" id="gate-error" hidden>الرمز غير صالح لهذا المستودع.</p>
+      <p class="gate-error" id="gate-error" hidden>الرمز غير صالح.</p>
       <button class="btn btn-primary btn-block" type="submit" id="gate-btn">دخول</button>
     </form>
-    <p class="save-note">
-      يُحفظ الرمز في هذا المتصفح وحده، ولا يُرسل إلى أي مكان غير github.com.
-      <a href="index.html">العودة إلى الموقع</a>
-    </p>
   </div>
 </section>
 
